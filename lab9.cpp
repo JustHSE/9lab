@@ -79,6 +79,26 @@ void printGroups(const std::vector<GroupT>& groups) {
     std::cout << "-------------------------------------------" << std::endl;
 }
 
+
+
+struct Product {
+    std::string name;
+    double price;
+    int quantity;
+    
+    bool operator<(const Product& other) const {
+        return price < other.price;
+    }
+    
+    friend std::ostream& operator<<(std::ostream& os, const Product& p) {
+        os << p.name << "($" << p.price << ")";
+        return os;
+    }
+};
+
+
+
+
 int main() {
     std::cout << "1. Int array (Key: last digit, Val: x)" << std::endl;
     int arrInt[] = {12, 45, 12, 8, 45, 99, 8};
@@ -113,6 +133,27 @@ int main() {
         [](const std::string& s) { return (int)s.length(); } 
     );
     printGroups(groupsStr);
+
+
+    std::cout << "4. Product array (Key: price category, Val: total cost)" << std::endl;
+    Product arrProd[] = {
+    {"Laptop", 999.99, 2},
+    {"Mouse", 25.50, 5},
+    {"Keyboard", 75.00, 3},
+    {"Monitor", 350.00, 1},
+    {"Cable", 15.99, 10}
+    };
+
+    int nProd = sizeof(arrProd) / sizeof(arrProd[0]);
+
+    auto groupsProd = groupStats(arrProd, nProd,
+        [](const Product& p) -> std::string {
+            if (p.price < 50) return "Budget";
+            if (p.price < 200) return "Mid";
+            return "Premium";
+        },
+    [](const Product& p) { return p.price * p.quantity; });
+    printGroups(groupsProd);
 
     return 0;
 }
